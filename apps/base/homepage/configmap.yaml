@@ -53,26 +53,21 @@ data:
     - Monitoring & Cluster:
         - Grafana:
             icon: grafana.png
-            href: https://grafana.homelab.local
+            href: https://grs.dietervon.dev
             description: Metrics, dashboards & alerts
-            siteMonitor: http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80/api/health
-        - Prometheus:
-            icon: prometheus.png
-            href: http://kube-prometheus-stack-kube-prome-prometheus.monitoring.svc.cluster.local:9090
-            description: Time-series metrics & targets
-            siteMonitor: http://kube-prometheus-stack-kube-prome-prometheus.monitoring.svc.cluster.local:9090/-/healthy
+            siteMonitor: http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80
 
     - Apps & Feeds:
         - Audiobookshelf:
             icon: audiobookshelf.png
-            href: https://audiobookshelf.audiobookshelf.svc.cluster.local
+            href: http://audiobooks.dietervon.dev
             description: Audiobooks & podcasts
-            siteMonitor: http://audiobookshelf.audiobookshelf.svc.cluster.local/ping
+            siteMonitor: http://audiobookshelf.audiobookshelf.svc.cluster.local:3005
         - Linkding:
             icon: linkding.png
-            href: https://linkding.linkding.svc.cluster.local
-            description: Bookmarks & read-later links
-            siteMonitor: http://linkding.linkding.svc.cluster.local/health
+            href: http://ldpi.dietervon.dev
+            description: Self-hosted bookmarks
+            siteMonitor: http://linkding.linkding.svc.cluster.local:9090
 
     - Home & Environment:
         - Bedroom Temperature:
