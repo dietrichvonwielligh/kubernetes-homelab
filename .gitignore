@@ -1,4 +1,4 @@
 *.agekey
 *.crt
 *.key
-*.yaml
+secrets.yaml

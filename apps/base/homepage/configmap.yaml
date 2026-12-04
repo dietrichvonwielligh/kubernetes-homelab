@@ -1,0 +1,100 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage-config
+  namespace: homepage
+data:
+  kubernetes.yaml: |
+    mode: cluster
+    ingress: false
+    traefik: false
+
+  settings.yaml: |
+    title: Home Startpage
+    theme: dark
+    color: slate
+    headerStyle: clean
+    statusStyle: dot
+    hideVersion: true
+    quicklaunch:
+      searchProvider: duckduckgo
+      showSearchSuggestions: true
+    layout:
+      Monitoring & Cluster:
+        style: row
+        columns: 2
+      Apps & Feeds:
+        style: row
+        columns: 2
+      Home & Environment:
+        style: row
+        columns: 2
+
+  widgets.yaml: |
+    - resources:
+        cpu: true
+        memory: true
+        uptime: true
+        units: metric
+    - kubernetes:
+        cluster:
+          show: true
+          cpu: true
+          memory: true
+          showLabel: true
+          label: "k3s-pi"
+        nodes:
+          show: true
+          cpu: true
+          memory: true
+          showLabel: true
+
+  services.yaml: |
+    - Monitoring & Cluster:
+        - Grafana:
+            icon: grafana.png
+            href: https://grafana.homelab.local
+            description: Metrics, dashboards & alerts
+            siteMonitor: http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80/api/health
+        - Prometheus:
+            icon: prometheus.png
+            href: http://kube-prometheus-stack-kube-prome-prometheus.monitoring.svc.cluster.local:9090
+            description: Time-series metrics & targets
+            siteMonitor: http://kube-prometheus-stack-kube-prome-prometheus.monitoring.svc.cluster.local:9090/-/healthy
+
+    - Apps & Feeds:
+        - Audiobookshelf:
+            icon: audiobookshelf.png
+            href: https://audiobookshelf.audiobookshelf.svc.cluster.local
+            description: Audiobooks & podcasts
+            siteMonitor: http://audiobookshelf.audiobookshelf.svc.cluster.local/ping
+        - Linkding:
+            icon: linkding.png
+            href: https://linkding.linkding.svc.cluster.local
+            description: Bookmarks & read-later links
+            siteMonitor: http://linkding.linkding.svc.cluster.local/health
+
+    - Home & Environment:
+        - Bedroom Temperature:
+            icon: thermometer.png
+            description: Wire up Home Assistant, MQTT, or sensor API widget here
+        - RSS Reader / Feed:
+            icon: rss.png
+            description: Wire up FreshRSS, Miniflux, or custom feed source here
+
+  bookmarks.yaml: |
+    - Daily Tabs:
+        - GitHub:
+            - abbr: GH
+              href: https://github.com/dietrichvonwielligh/kubernetes-homelab
+        - FluxCD Docs:
+            - abbr: FX
+              href: https://fluxcd.io/flux/
+        - Homepage Docs:
+            - abbr: HP
+              href: https://gethomepage.dev/
+
+  custom.css: |
+    /* Custom CSS tweaks */
+  custom.js: |
+    /* Custom JS tweaks */
