@@ -82,6 +82,9 @@ data:
         - GitHub:
             - abbr: GH
               href: https://github.com/dietrichvonwielligh/kubernetes-homelab
+        - LinkedIn:
+            - abbr: LI
+              href: https://www.linkedin.com/in/dieter-von-wielligh-155076102
         - FluxCD Docs:
             - abbr: FX
               href: https://fluxcd.io/flux/
