@@ -79,17 +79,20 @@ data:
 
   bookmarks.yaml: |
     - Daily Tabs:
+        - Skool:
+            - icon: skool.png
+              href: https://www.skool.com/kubecraft
         - GitHub:
-            - abbr: GH
+            - icon: github.png
               href: https://github.com/dietrichvonwielligh/kubernetes-homelab
         - LinkedIn:
-            - abbr: LI
+            - icon: linkedin.png
               href: https://www.linkedin.com/in/dieter-von-wielligh-155076102
         - FluxCD Docs:
-            - abbr: FX
+            - icon: fluxcd.png
               href: https://fluxcd.io/flux/
         - Homepage Docs:
-            - abbr: HP
+            - icon: homepage.png
               href: https://gethomepage.dev/
 
   custom.css: |
