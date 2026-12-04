@@ -53,7 +53,7 @@ data:
     - Monitoring & Cluster:
         - Grafana:
             icon: grafana.png
-            href: https://grafana.homelab.local
+            href: http://grafana.homelab.local
             description: Metrics, dashboards & alerts
             siteMonitor: http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80
 
