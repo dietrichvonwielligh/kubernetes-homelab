@@ -7,53 +7,45 @@ GitOps-managed Kubernetes homelab (`staging`) powered by **FluxCD** and **Kustom
 ## Architecture Overview
 
 ```mermaid
-flowchart TB
-    subgraph External["Client & External Access"]
-        Browser["Firefox / LAN Client\n(/etc/hosts -> 192.168.0.190)"]
-        Cloudflare["Cloudflare Tunnels\n(External Access)"]
+flowchart LR
+    subgraph Edge["1. Client & Edge"]
+        direction TB
+        FF["Firefox (/etc/hosts)\n192.168.0.190"]
+        CF["Cloudflare Tunnels\n(External Access)"]
     end
 
-    subgraph Git["Git Repository (kubernetes-homelab)"]
-        Sops[".sops.yaml\n(Encrypted Secrets)"]
-        Clusters["clusters/staging/\n(flux-system, infrastructure.yaml,\nmonitoring.yaml, apps.yaml)"]
-        Infra["infrastructure/controllers/\n(Renovate CronJob)"]
-        Mon["monitoring/configs/staging/\n(kube-prometheus-stack & grafana-local Ingress)"]
-        Apps["apps/\n(homepage, audiobookshelf, linkding)"]
+    subgraph Cluster["2. Kubernetes Cluster (staging)"]
+        direction TB
+        Traefik["Traefik Ingress (:80)\n*.homelab.local"]
+        HP["Homepage\n(services.yaml + bookmarks.yaml)"]
+        Grafana["Grafana + Prometheus\n(monitoring)"]
+        ABS["Audiobookshelf\n(audiobookshelf)"]
+        LD["Linkding\n(linkding)"]
     end
 
-    subgraph Cluster["Kubernetes Cluster (staging)"]
-        Flux["FluxCD\n(gotk-components & gotk-sync)"]
-        RenovateJob["Renovate CronJob"]
-        Traefik["Traefik Ingress\n(HTTP web entrypoint :80)"]
-        Homepage["Homepage Dashboard\n(services.yaml & bookmarks.yaml)"]
-        PromStack["kube-prometheus-stack\n(Prometheus + Grafana)"]
-        Audiobookshelf["Audiobookshelf\n(Deployment, Service, PVC)"]
-        Linkding["Linkding\n(Deployment, Service, PVC)"]
+    subgraph GitOps["3. Git & FluxCD"]
+        direction TB
+        Repo["GitHub: main\n(apps/, monitoring/, infra/)"]
+        Flux["FluxCD + SOPS\n(Reconciles & Decrypts)"]
+        Renovate["Renovate CronJob\n(Dependency PRs)"]
     end
 
-    Browser -->|HTTP :80 *.homelab.local| Traefik
-    Traefik --> Homepage
-    Traefik --> PromStack
+    FF -->|"http://homepage.homelab.local\nhttp://grafana.homelab.local"| Traefik
+    FF -->|"External URLs"| CF
+    CF --> ABS
+    CF --> LD
 
-    Browser -->|External Tunnel| Cloudflare
-    Cloudflare --> Audiobookshelf
-    Cloudflare --> Linkding
+    Traefik --> HP
+    Traefik --> Grafana
 
-    Homepage -.->|Internal Service APIs & siteMonitor| PromStack
-    Homepage -.->|Internal Service Monitor| Audiobookshelf
-    Homepage -.->|Internal Service Monitor| Linkding
+    HP -.->|"widget + siteMonitor\n(.svc.cluster.local)"| Grafana
+    HP -.->|"siteMonitor (.svc.cluster.local)"| ABS
+    HP -.->|"siteMonitor (.svc.cluster.local)"| LD
 
-    Clusters --> Flux
-    Flux -->|1. Infrastructure| Infra
-    Flux -->|2. Monitoring| Mon
-    Flux -->|3. Applications| Apps
-
-    Sops -.->|SOPS Decryption| Mon
-    Sops -.->|SOPS Decryption| Apps
-
-    Infra --> RenovateJob
-    RenovateJob -.->|Opens Update PRs| Git
-    Mon --> PromStack
-    Apps --> Homepage
-    Apps --> Audiobookshelf
-    Apps --> Linkding
+    Repo -->|"Syncs manifests"| Flux
+    Flux -->|"Applies"| Traefik
+    Flux -->|"Applies"| HP
+    Flux -->|"Applies"| Grafana
+    Flux -->|"Applies"| ABS
+    Flux -->|"Applies"| LD
+    Renovate -.->|"Opens PRs"| Repo
