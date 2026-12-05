@@ -6,46 +6,71 @@ GitOps-managed Kubernetes homelab (`staging`) powered by **FluxCD** and **Kustom
 
 ## Architecture Overview
 
+### 1. Network & Dashboard Traffic
+
 ```mermaid
 flowchart LR
-    subgraph Edge["1. Client & Edge"]
-        direction TB
-        FF["Firefox (/etc/hosts)\n192.168.0.190"]
-        CF["Cloudflare Tunnels\n(External Access)"]
+    subgraph Client["Browser (/etc/hosts)"]
+        FF["Firefox\n192.168.0.190"]
     end
 
-    subgraph Cluster["2. Kubernetes Cluster (staging)"]
-        direction TB
-        Traefik["Traefik Ingress (:80)\n*.homelab.local"]
-        HP["Homepage\n(services.yaml + bookmarks.yaml)"]
-        Grafana["Grafana + Prometheus\n(monitoring)"]
-        ABS["Audiobookshelf\n(audiobookshelf)"]
-        LD["Linkding\n(linkding)"]
+    subgraph Edge["Ingress & Tunnels"]
+        Traefik["Traefik (:80)\n*.homelab.local"]
+        CF["Cloudflare Tunnels\nExternal Access"]
     end
 
-    subgraph GitOps["3. Git & FluxCD"]
-        direction TB
-        Repo["GitHub: main\n(apps/, monitoring/, infra/)"]
-        Flux["FluxCD + SOPS\n(Reconciles & Decrypts)"]
-        Renovate["Renovate CronJob\n(Dependency PRs)"]
+    subgraph Workloads["Cluster Services"]
+        HP["Homepage\nservices.yaml + bookmarks.yaml"]
+        Grafana["Grafana + Prometheus\nmonitoring"]
+        ABS["Audiobookshelf\naudiobookshelf"]
+        LD["Linkding\nlinkding"]
     end
 
-    FF -->|"http://homepage.homelab.local\nhttp://grafana.homelab.local"| Traefik
-    FF -->|"External URLs"| CF
-    CF --> ABS
-    CF --> LD
-
+    FF -->|"[http://homepage.homelab.local](http://homepage.homelab.local)\n[http://grafana.homelab.local](http://grafana.homelab.local)"| Traefik
     Traefik --> HP
     Traefik --> Grafana
 
-    HP -.->|"widget + siteMonitor\n(.svc.cluster.local)"| Grafana
-    HP -.->|"siteMonitor (.svc.cluster.local)"| ABS
-    HP -.->|"siteMonitor (.svc.cluster.local)"| LD
+    FF -->|"External tunnel URLs"| CF
+    CF --> ABS
+    CF --> LD
 
-    Repo -->|"Syncs manifests"| Flux
-    Flux -->|"Applies"| Traefik
-    Flux -->|"Applies"| HP
-    Flux -->|"Applies"| Grafana
-    Flux -->|"Applies"| ABS
-    Flux -->|"Applies"| LD
-    Renovate -.->|"Opens PRs"| Repo
+    HP -.->|"widget + siteMonitor\n(.svc.cluster.local)"| Grafana
+    HP -.->|"siteMonitor\n(.svc.cluster.local)"| ABS
+    HP -.->|"siteMonitor\n(.svc.cluster.local)"| LD
+
+**### 2. GitOps, SOPS & Renovate**
+
+flowchart LR
+    subgraph Git["GitHub Repository (main)"]
+        Sops[".sops.yaml\nEncrypted Secrets"]
+        Clusters["clusters/staging/\nflux-system, infrastructure,\nmonitoring, apps"]
+        InfraSrc["infrastructure/controllers/\nRenovate CronJob"]
+        MonSrc["monitoring/\nkube-prometheus-stack\n& grafana-local Ingress"]
+        AppSrc["apps/\nhomepage, audiobookshelf,\nlinkding"]
+    end
+
+    subgraph Control["Cluster GitOps & Automation"]
+        Flux["FluxCD\nSource + Kustomize Controllers"]
+        SopsDec["SOPS Decryption\nAt Reconciliation"]
+        Renovate["Renovate CronJob\nDependency Checks"]
+    end
+
+    subgraph Targets["Reconciled Cluster State"]
+        MonLive["Monitoring & Ingress\n(Traefik + Grafana)"]
+        AppLive["App Workloads\n(Homepage, ABS, Linkding)"]
+    end
+
+    Clusters --> Flux
+    Flux -->|"Reconciles"| InfraSrc
+    Flux -->|"Reconciles"| MonSrc
+    Flux -->|"Reconciles"| AppSrc
+
+    Sops -.->|"Decrypts secrets"| SopsDec
+    SopsDec --> MonLive
+    SopsDec --> AppLive
+
+    MonSrc --> MonLive
+    AppSrc --> AppLive
+
+    InfraSrc --> Renovate
+    Renovate -.->|"Opens update PRs"| Git
