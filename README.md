@@ -85,7 +85,6 @@ flowchart LR
 - **Local HTTP Ingress (`*.homelab.local`):** Routes over plain HTTP (`web` entrypoint on Traefik LoadBalancer IP `192.168.0.190:80`) for `http://homepage.homelab.local` and `http://grafana.homelab.local`, avoiding `.dev` HSTS enforcement and self-signed TLS prompts.
 - **Cloudflare Tunnels:** **Audiobookshelf** and **Linkding** remain exposed externally through Cloudflare Tunnels while using cluster-internal `*.svc.cluster.local` endpoints for Homepage monitoring and API widgets.
 - **Local DNS (`/etc/hosts`):** Map `192.168.0.190` to your local `.homelab.local` hostnames and flush the macOS DNS cache after edits:
-```
 
 ---
 
