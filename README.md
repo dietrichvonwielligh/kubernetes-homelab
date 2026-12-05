@@ -34,16 +34,20 @@ flowchart LR
     CF --> ABS
     CF --> LD
 
-    HP -.->|"widget + siteMonitor\n(.svc.cluster.local)"| Grafana
-    HP -.->|"siteMonitor\n(.svc.cluster.local)"| ABS
-    HP -.->|"siteMonitor\n(.svc.cluster.local)"| LD
+    HP -.->|"widget + siteMonitor\n.svc.cluster.local"| Grafana
+    HP -.->|"siteMonitor\n.svc.cluster.local"| ABS
+    HP -.->|"siteMonitor\n.svc.cluster.local"| LD
+```
 
+### 2. GitOps, SOPS & Renovate
+
+```mermaid
 flowchart LR
     subgraph Git["GitHub Repository (main)"]
         Sops[".sops.yaml\nEncrypted Secrets"]
         Clusters["clusters/staging/\nflux-system, infrastructure,\nmonitoring, apps"]
         InfraSrc["infrastructure/controllers/\nRenovate CronJob"]
-        MonSrc["monitoring/\nkube-prometheus-stack\n& grafana-local Ingress"]
+        MonSrc["monitoring/\nkube-prometheus-stack\nand grafana-local Ingress"]
         AppSrc["apps/\nhomepage, audiobookshelf,\nlinkding"]
     end
 
@@ -54,8 +58,8 @@ flowchart LR
     end
 
     subgraph Targets["Reconciled Cluster State"]
-        MonLive["Monitoring & Ingress\n(Traefik + Grafana)"]
-        AppLive["App Workloads\n(Homepage, ABS, Linkding)"]
+        MonLive["Monitoring and Ingress\nTraefik + Grafana"]
+        AppLive["App Workloads\nHomepage, ABS, Linkding"]
     end
 
     Clusters --> Flux
@@ -72,3 +76,28 @@ flowchart LR
 
     InfraSrc --> Renovate
     Renovate -.->|"Opens update PRs"| Git
+```
+
+---
+
+## Local Routing & Service Access
+
+- **Local HTTP Ingress (`*.homelab.local`):** Routes over plain HTTP (`web` entrypoint on Traefik LoadBalancer IP `192.168.0.190:80`) for `http://homepage.homelab.local` and `http://grafana.homelab.local`, avoiding `.dev` HSTS enforcement and self-signed TLS prompts.
+- **Cloudflare Tunnels:** **Audiobookshelf** and **Linkding** remain exposed externally through Cloudflare Tunnels while using cluster-internal `*.svc.cluster.local` endpoints for Homepage monitoring and API widgets.
+- **Local DNS (`/etc/hosts`):** Map `192.168.0.190` to your local `.homelab.local` hostnames and flush the macOS DNS cache after edits:
+
+```text
+192.168.0.190 homepage.homelab.local grafana.homelab.local
+```
+
+```bash
+dscacheutil -flushcache; sudo killall -HUP mDNSResponder 2>/dev/null || true
+```
+
+---
+
+## Homepage Dashboard & Browser Setup
+
+- **`services.yaml` (`apps/base/homepage/configmap.yaml`):** Configures **Grafana** (`http://grafana.homelab.local`) and **Audiobookshelf** live API widgets alongside `siteMonitor` checks over cluster-internal service addresses (`*.svc.cluster.local`), while **Linkding** uses `siteMonitor` and links to its Cloudflare Tunnel URL.
+- **`bookmarks.yaml` (`apps/base/homepage/configmap.yaml`):** Organizes categories (such as **Daily Tabs** and **GitHub**) with 2-space YAML indentation and direct icon URLs or `abbr` fallbacks when a bare `.png` lookup does not resolve.
+- **Firefox Startup Page:** Set **Homepage and new windows** to **Custom URLs…** → `http://homepage.homelab.local` under Firefox **Settings → Home** (optionally paired with a new-tab extension such as *New Tab Override* for `Cmd+T`).
