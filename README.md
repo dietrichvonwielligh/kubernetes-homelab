@@ -38,8 +38,6 @@ flowchart LR
     HP -.->|"siteMonitor\n(.svc.cluster.local)"| ABS
     HP -.->|"siteMonitor\n(.svc.cluster.local)"| LD
 
-2. GitOps, SOPS & Renovate
-
 flowchart LR
     subgraph Git["GitHub Repository (main)"]
         Sops[".sops.yaml\nEncrypted Secrets"]
