@@ -92,4 +92,4 @@ flowchart LR
 
 - **`services.yaml` (`apps/base/homepage/configmap.yaml`):** Configures **Grafana** (`http://grafana.homelab.local`) and **Audiobookshelf** live API widgets alongside `siteMonitor` checks over cluster-internal service addresses (`*.svc.cluster.local`), while **Linkding** uses `siteMonitor` and links to its Cloudflare Tunnel URL.
 - **`bookmarks.yaml` (`apps/base/homepage/configmap.yaml`):** Organizes categories (such as **Daily Tabs** and **GitHub**) with 2-space YAML indentation and direct icon URLs or `abbr` fallbacks when a bare `.png` lookup does not resolve.
-- **Firefox Startup Page:** Set **Homepage and new windows** to **Custom URLs…** → `http://homepage.homelab.local` under Firefox **Settings → Home** (optionally paired with a new-tab extension such as *New Tab Override* for `Cmd+T`).
+
